@@ -1,0 +1,17 @@
+{
+  "id": "./index.html",
+  "name": "IIUC Smart Campus",
+  "short_name": "IIUC Campus",
+  "description": "Routine, CT marks and schedules, documents, submissions and class reminders for students, professors and the admin office.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EDF2EF",
+  "theme_color": "#0E5C43",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

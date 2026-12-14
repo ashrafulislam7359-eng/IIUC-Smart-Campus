@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="api-base" content="">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#EDF2EF">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0C1713">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IIUC Campus">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>IIUC Smart Campus</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF2EF;--card:#fff;--ink:#10261D;--mute:#5B7066;--pri:#0E5C43;--on:#fff;--acc:#F0A500;--line:#D5E0DA;--bad:#C2410C;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1713;--card:#14241D;--ink:#E6F0EA;--mute:#8FA89B;--pri:#3DBE8B;--on:#07140F;--acc:#F5B93A;--line:#25392F;--bad:#FB923C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1713;--card:#14241D;--ink:#E6F0EA;--mute:#8FA89B;--pri:#3DBE8B;--on:#07140F;--acc:#F5B93A;--line:#25392F;--bad:#FB923C;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0 0 8px;letter-spacing:-.02em}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--pri);color:var(--on);padding:9px 16px;border-radius:11px;font-weight:600;transition:transform .15s}
+.btn:active{transform:scale(.95)}.btn.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.s{padding:5px 11px;font-size:13px}.btn.d{background:var(--bad);color:#fff}
+#login{position:fixed;inset:0;z-index:50;background:var(--pri);display:grid;place-items:center;padding:16px;overflow:hidden;transition:transform .8s cubic-bezier(.7,0,.2,1)}
+#login.out{transform:translateY(-105%)}
+.blob{position:absolute;border-radius:50%;background:var(--acc);opacity:.22;filter:blur(8px);animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translate(40px,-50px) scale(1.15)}}
+.lbox{position:relative;background:var(--card);border-radius:24px;padding:28px;width:min(420px,100%);animation:rise .8s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.94)}}
+.lbox h1{font-size:30px}.lbox p{color:var(--mute);margin:4px 0 16px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.roles button{padding:11px 4px;border:2px solid var(--line);border-radius:12px;font-weight:600;transition:.2s}
+.roles button.on{border-color:var(--pri);background:var(--pri);color:var(--on);transform:scale(1.04)}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:10px;min-width:0}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{background:var(--card);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 4px;font:800 18px 'Bricolage Grotesque'}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--pri);color:var(--on);display:grid;place-items:center;animation:spin 1.2s .3s both}
+@keyframes spin{from{transform:rotate(-270deg) scale(0)}}
+.who{padding:0 8px 14px;color:var(--mute);font-size:13px}
+nav button{display:flex;width:100%;text-align:left;padding:9px 12px;border-radius:10px;color:var(--mute);font-weight:500;transition:.2s}
+nav button:hover{background:var(--bg);transform:translateX(4px)}nav button.on{background:var(--pri);color:var(--on)}
+main{padding:24px clamp(14px,3vw,36px);min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.top h2{font-size:clamp(24px,4vw,34px);margin:0}
+.view{animation:fade .5s both}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;margin-bottom:14px}.grid .card{margin:0}
+.big{font:800 34px 'Bricolage Grotesque'}.mute{color:var(--mute)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{animation:slide .45s both}
+@keyframes slide{from{opacity:0;transform:translateX(-22px)}}
+td input{margin:0;padding:6px 8px;width:80px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}.form>*{margin:0}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--bg);color:var(--mute)}
+.badge.ok{background:var(--pri);color:var(--on)}.badge.bad{background:var(--bad);color:#fff}
+.chip{padding:5px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;margin:3px;transition:.2s;display:inline-block}
+.chip.on{background:var(--pri);color:var(--on);border-color:var(--pri);transform:scale(1.04)}
+.idcard{perspective:900px;margin-bottom:14px}
+.idi{background:linear-gradient(135deg,var(--pri),#07382a);color:#fff;border-radius:18px;padding:20px;position:relative;overflow:hidden;transition:transform .2s;min-height:200px;max-width:420px}
+.idi h3{font-size:22px;color:#fff}.idi small{opacity:.8}
+.nfc{position:absolute;right:20px;top:20px;width:40px;height:40px}
+.nfc i{position:absolute;inset:0;border:2px solid var(--acc);border-radius:50%;animation:ring 2.4s infinite;opacity:0}
+.nfc i:nth-child(2){animation-delay:.8s}.nfc i:nth-child(3){animation-delay:1.6s}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.8);opacity:0}}
+.lock{position:absolute;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;font:700 20px 'Bricolage Grotesque'}
+.ringw{position:relative;width:120px;height:120px;margin:auto}.ringw svg{transform:rotate(-90deg)}
+.ringw b{position:absolute;inset:0;display:grid;place-items:center;font:800 24px 'Bricolage Grotesque'}
+.ring{transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)}
+.bar{height:9px;background:var(--bg);border-radius:9px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);animation:slide .4s both}
+.pulse{animation:pl 1.6s infinite}@keyframes pl{50%{box-shadow:0 0 0 8px transparent;background:var(--acc);color:#222}}
+#toasts{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:60;max-width:calc(100vw - 28px)}
+.toast{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;animation:tin .4s both,tout .4s 4.6s forwards;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@keyframes tin{from{transform:translateX(120%)}}@keyframes tout{to{opacity:0;transform:translateY(20px)}}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(max-width:800px){#app{grid-template-columns:1fr}nav{height:auto;position:sticky;top:0;z-index:20;display:flex;overflow-x:auto;padding:8px;gap:4px;border-right:0;border-bottom:1px solid var(--line)}nav button{width:auto;white-space:nowrap}.brand,.who{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+
+html,body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+@media(max-width:800px){
+ #app{display:block;min-height:100dvh;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ nav{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;z-index:30;display:flex;gap:4px;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-right:0;border-bottom:0;border-top:1px solid var(--line);box-shadow:0 -6px 22px rgba(0,0,0,.08);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ nav::-webkit-scrollbar{display:none}
+ nav button{flex:0 0 auto;width:auto;min-height:46px;padding:8px 15px;white-space:nowrap;border-radius:12px}
+ nav button:hover{transform:none}
+ main{padding:10px 14px 18px}
+ .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:8px 0;margin-bottom:8px;gap:6px}
+ .top h2{font-size:22px}
+ .top .btn{padding:8px 12px;font-size:13px;min-height:38px}
+ .btn{min-height:42px}.btn.s{min-height:36px}
+ input,select{font-size:16px;min-height:44px}
+ td input{width:72px}
+ .form,.grid{grid-template-columns:1fr}
+ .card{padding:14px;border-radius:16px}
+ .big{font-size:28px}
+ .idi{max-width:none}
+ .chip{padding:8px 14px}
+ .lbox{padding:22px}
+ th,td{padding:8px 6px;font-size:14px}
+ #toasts{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:none}
+}
+</style></head><body>
+<div id="login">
+ <div class="blob" style="width:300px;height:300px;left:-60px;top:-60px"></div>
+ <div class="blob" style="width:220px;height:220px;right:-40px;bottom:10%;animation-delay:-3s"></div>
+ <div class="lbox" id="lbox">
+  <h1>IIUC Smart Campus</h1><p>Sign in to your panel.</p>
+  <div class="roles" id="roles"></div>
+  <label id="ul" for="uid">Registration number</label><input id="uid" autocomplete="off">
+  <label for="pw">Password</label><input id="pw" type="password">
+  <button class="btn" id="go" style="width:100%">Sign in</button>
+  <p id="hint" style="margin:12px 0 0;font-size:13px"></p>
+ </div>
+</div>
+<div id="app" hidden><nav id="nav"></nav>
+ <main><div class="top"><h2 id="title"></h2><div class="row" style="margin:0"><button class="btn g" id="inst" hidden>Install app</button><button class="btn g" id="bell">Turn on notifications</button><button class="btn g" id="theme">Toggle theme</button><button class="btn g" id="out">Sign out</button></div></div><div id="view" class="view"></div></main></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+const KEY='iiuc_campus_v2',DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],pad=n=>String(n).padStart(2,'0');
+const $=s=>document.querySelector(s);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function seed(){const d=new Date(),t=new Date(d.getTime()+21*60000),tm=pad(t.getHours())+':'+pad(t.getMinutes()),f=new Date(d.getTime()+5*864e5).toISOString().slice(0,10),tx=(l,a)=>({l,a,d:nowStr()});
+ return{depts:['CSE','EEE','BBA'],sems:['1st','2nd','3rd','4th','5th','6th','7th','8th'],uid:10,
+ admin:{id:'admin',pw:'admin123',name:'University Admin'},
+ profs:[{id:'F-1001',name:'Dr. Rahim Uddin',pw:'prof123',dept:'CSE',bal:2000,blocked:false,tx:[tx('Wallet recharge (bKash)',2500),tx('Cafeteria',-500)]},{id:'F-1002',name:'Ms. Farzana Akter',pw:'prof123',dept:'CSE',bal:1500,blocked:false,tx:[tx('Wallet recharge (Bank)',1500)]}],
+ students:[{reg:'C221001',name:'Nusrat Jahan',pw:'1234',dept:'CSE',sem:'6th',bal:1250,blocked:false,tx:[tx('Wallet recharge (bKash)',1500),tx('Cafeteria',-250)]},
+  {reg:'C221002',name:'Arif Hasan',pw:'1234',dept:'CSE',sem:'6th',bal:600,blocked:false,tx:[tx('Wallet recharge (Nagad)',600)]},
+  {reg:'C221003',name:'Tania Sultana',pw:'1234',dept:'CSE',sem:'6th',bal:900,blocked:false,tx:[tx('Wallet recharge (Bank)',900)]}],
+ courses:[{code:'CSE-3101',title:'Data Structures',dept:'CSE',sem:'6th',prof:'F-1001',students:['C221001','C221002','C221003']},{code:'CSE-3103',title:'Database Systems',dept:'CSE',sem:'6th',prof:'F-1002',students:['C221001','C221002','C221003']}],
+ routine:[{id:1,course:'CSE-3101',day:DAYS[d.getDay()],time:tm,room:'Room 204'},{id:2,course:'CSE-3101',day:'Tue',time:'09:00',room:'Room 204'},{id:3,course:'CSE-3103',day:'Mon',time:'11:30',room:'Room 301'},{id:4,course:'CSE-3103',day:'Wed',time:'11:30',room:'Room 301'}],
+ marks:{ct:{'CSE-3101':{C221001:{1:16,2:14},C221002:{1:12},C221003:{1:18}},'CSE-3103':{C221001:{1:15},C221002:{1:11},C221003:{1:17}}},asg:{'CSE-3101':{C221001:9,C221002:7,C221003:8},'CSE-3103':{C221001:8,C221002:6,C221003:9}}},
+ sched:[{id:5,course:'CSE-3101',no:3,date:f,time:'10:00',pub:true},{id:6,course:'CSE-3103',no:2,date:f,time:'11:30',pub:false}],docs:[]}}
+function load(){let d=null;try{const j=localStorage.getItem(KEY);if(j)d=JSON.parse(j)}catch(_){}d=d||seed();d.profs.forEach(p=>{p.bal??=0;p.blocked??=false;p.tx??=[]});d.rooms??=['Room 101','Room 204','Room 301','Lab 1','Lab 2','Auditorium'];d.subs??=[];return d}
+let DB=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(_){if(!save.w){save.w=1;toast('Storage is full. Changes last for this session only.')}}serverSave()}
+let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(x=>DL=x).catch(()=>{})}catch(_){}
+if(!(window.claude&&claude.use))DL={save:({filename,data})=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([data]));l.download=filename;document.body.appendChild(l);l.click();l.remove();return Promise.resolve()}};
+const S={role:'Student',tab:'',pc:'',ctn:1,notes:[],fired:new Set(),edS:null,edP:null,edR:null};let U=null;
+const TABS={Student:['Dashboard','Routine','Marks','Documents','Submissions','Wallet'],Professor:['Dashboard','Courses','Routine','Students','Marks','Documents','CT schedule','Submissions','Wallet'],Admin:['Overview','Students','Professors','Departments','Courses','Routine','CT monitor']};
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),5000)};
+function count(el,to,from=0,dur=900){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/dur);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
+const ringSvg=(p,col='var(--pri)')=>{const c=2*Math.PI*50;return `<svg width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="11"/><circle class="ring" cx="60" cy="60" r="50" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-t="${c*(1-p/100)}"/></svg>`};
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+const stu=r=>DB.students.find(s=>s.reg==r),prof=i=>DB.profs.find(p=>p.id==i),crs=c=>DB.courses.find(x=>x.code==c);
+const sortRt=(a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||a.time.localeCompare(b.time);
+const tr=(cells,i)=>`<tr style="animation-delay:${i*45}ms">${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+const tbl=(h,rows)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${h.length}" class="mute">Nothing here yet.</td></tr>`}</tbody></table></div>`;
+const opts=(arr,cur,f=x=>x,l=x=>x)=>arr.map(x=>`<option value="${e(f(x))}" ${f(x)==cur?'selected':''}>${e(l(x))}</option>`).join('');
+const cl=c=>c.code+' - '+c.title;
+const csel=(list,cur,act)=>`<select data-act="${act}" aria-label="Course" style="max-width:340px">${opts(list,cur,c=>c.code,cl)}</select>`;
+const pickC=l=>{if(!l.find(c=>c.code==S.pc))S.pc=l[0]?.code||'';return S.pc};
+const myC=()=>U.role=='Student'?DB.courses.filter(c=>c.students.includes(U.id)):DB.courses.filter(c=>c.prof==U.id);
+const today=()=>DAYS[new Date().getDay()];
+const size=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const idCard=s=>`<div class="idcard"><div class="idi" id="idi"><div class="nfc"><i></i><i></i><i></i></div><small>IIUC Cashless ${s.sem?'Student':'Faculty'} ID</small><h3>${e(s.name)}</h3><small>${e(s.reg)} - ${e(s.dept)}${s.sem?' - '+e(s.sem)+' semester':''}</small><div style="margin-top:30px"><small>Wallet balance</small><div class="big" style="color:#fff">৳<span data-count="${s.bal}">0</span></div></div>${s.blocked?'<div class="lock">Card blocked</div>':''}</div></div>`;
+const txList=s=>s.tx.length?s.tx.map((t,i)=>`<div class="li" style="animation-delay:${i*50}ms"><span>${e(t.l)}<br><small class="mute">${e(t.d)}</small></span><b style="color:${t.a>0?'var(--pri)':'var(--bad)'}">${t.a>0?'+':'−'}৳${Math.abs(t.a)}</b></div>`).join(''):'<p class="mute">No transactions yet.</p>';
+const pushTx=(s,l,a)=>{s.bal+=a;s.tx.unshift({l,a,d:nowStr()})};
+const ctRow=(code,reg)=>{const m=(DB.marks.ct[code]||{})[reg]||{};return[1,2,3].map(n=>m[n]);};
+
+const V={Student:{
+ Dashboard(){const s=stu(U.id),cs=myC(),codes=cs.map(c=>c.code),now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  const td=DB.routine.filter(r=>codes.includes(r.course)&&r.day==today()).sort(sortRt),nx=td.find(r=>mins(r.time)>=nm);
+  let sum=0,n=0;codes.forEach(c=>ctRow(c,U.id).forEach(v=>{if(v!=null){sum+=v;n++}}));const avg=n?Math.round(sum/(n*20)*100):0;
+  const sc=DB.sched.filter(x=>x.pub&&codes.includes(x.course)).sort((a,b)=>a.date.localeCompare(b.date));
+  return idCard(s)+`<div class="grid"><div class="card"><h3>Next class</h3>${nx?`<div class="big">${e(nx.time)}</div><div>${e(cl(crs(nx.course)))}</div><div class="mute">${e(nx.room)} - in ${mins(nx.time)-nm} min. A reminder arrives 20 minutes before.</div>`:'<p class="mute">No more classes today.</p>'}</div>
+  <div class="card" style="text-align:center"><div class="ringw">${ringSvg(avg,'var(--acc)')}<b data-count="${avg}">0</b></div><p class="mute" style="margin:8px 0 0">CT average (percent)</p></div></div>
+  <div class="card"><h3>Today (${today()})</h3>${td.map(r=>`<div class="li"><span>${e(cl(crs(r.course)))}</span><b>${e(r.time)} - ${e(r.room)}</b></div>`).join('')||'<p class="mute">No classes today.</p>'}</div>
+  <div class="card"><h3>CT exam schedule</h3>${sc.map(x=>`<div class="li"><span>${e(cl(crs(x.course)))} - CT ${x.no}</span><b>${e(x.date)} at ${e(x.time)}${x.room?', '+e(x.room):''}</b></div>`).join('')||'<p class="mute">Your professors have not published a CT date yet.</p>'}</div>
+  <div class="card"><h3>Reminders</h3>${S.notes.map(t=>`<div class="li">${e(t)}</div>`).join('')||'<p class="mute">Class reminders appear here 20 minutes before each class.</p>'}</div>`},
+ Routine(){const codes=myC().map(c=>c.code);return `<div class="card">${tbl(['Day','Time','Course','Room','Professor'],DB.routine.filter(r=>codes.includes(r.course)).sort(sortRt).map((r,i)=>tr([`<b>${r.day}</b>`,e(r.time),e(cl(crs(r.course))),e(r.room),e(prof(crs(r.course).prof)?.name||'Unassigned')],i)))}</div>`},
+ Marks(){return myC().map(c=>{const m=ctRow(c.code,U.id),a=(DB.marks.asg[c.code]||{})[U.id];const bar=(v,mx)=>v==null?'<span class="mute">Not submitted</span>':`<div class="row" style="margin:0"><b>${v}/${mx}</b><div class="bar" style="flex:1"><i data-w="${v/mx*100}%"></i></div></div>`;
+  return `<div class="card"><h3>${e(cl(c))}</h3>${[0,1,2].filter(i=>m[i]!=null||DB.sched.some(x=>x.pub&&x.course==c.code&&x.no==i+1)).map(i=>`<div class="li"><span>CT ${i+1}</span><div style="min-width:60%">${bar(m[i],20)}</div></div>`).join('')}<div class="li"><span>Assignment</span><div style="min-width:60%">${bar(a,10)}</div></div></div>`}).join('')||'<p class="mute">You are not assigned to any course yet.</p>'},
+ Documents(){const codes=myC().map(c=>c.code);return `<div class="card">${tbl(['File','Course','From','Size',''],DB.docs.filter(d=>d.shared&&codes.includes(d.course)).map((d,i)=>tr([e(d.name),e(d.course),e(prof(d.by)?.name||''),size(d.size),`<button class="btn s" data-act="dl" data-id="${d.id}">Download</button>`],i)))}</div>`},
+ Wallet(){const s=stu(U.id);return idCard(s)+`<div class="card"><h3>Transaction history</h3>${txList(s)}</div>`}},
+Professor:{
+ Courses(){return `<div class="grid">${myC().map(c=>`<div class="card"><h3>${e(c.code)}</h3><div>${e(c.title)}</div><p class="mute">${e(c.dept)} - ${e(c.sem)} semester - <span data-count="${c.students.length}">0</span> students</p></div>`).join('')||'<p class="mute">No course assigned yet. Ask the admin.</p>'}</div>`},
+ Routine(){const codes=myC().map(c=>c.code);return `<div class="card">${tbl(['Day','Time','Course','Semester','Room'],DB.routine.filter(r=>codes.includes(r.course)).sort(sortRt).map((r,i)=>tr([`<b>${r.day}</b>`,e(r.time),e(cl(crs(r.course))),e(crs(r.course).sem),e(r.room)],i)))}</div>`},
+ Students(){const l=myC(),c=crs(pickC(l));return l.length?`<div class="card">${csel(l,S.pc,'pickc')}<p class="mute">${e(c.sem)} semester - ${c.students.length} students</p>${tbl(['Reg. no.','Name','Department','Semester'],c.students.map(stu).filter(Boolean).map((s,i)=>tr([e(s.reg),e(s.name),e(s.dept),e(s.sem)],i)))}</div>`:'<p class="mute">No course assigned yet.</p>'},
+ Marks(){const l=myC();if(!l.length)return '<p class="mute">No course assigned yet.</p>';const c=crs(pickC(l));
+  return `<div class="card"><div class="row">${csel(l,S.pc,'pickc')}<select data-act="ctn" aria-label="CT number" style="width:110px">${[1,2,3].map(n=>`<option value="${n}" ${n==S.ctn?'selected':''}>CT ${n}</option>`).join('')}</select><button class="btn" data-act="saveMarks">Save CT ${S.ctn} marks</button></div>
+  <p class="mute">CT marks are out of 20. Entering a mark for the first time submits it; changing a saved mark updates it.</p>${tbl(['Reg. no.','Name','CT '+S.ctn+' (0-20)','All CTs','Assignment (of 10)'],c.students.map(stu).filter(Boolean).map((s,i)=>{const m=ctRow(c.code,s.reg);return tr([e(s.reg),e(s.name),`<input type="number" min="0" max="20" data-reg="${e(s.reg)}" value="${m[S.ctn-1]??''}" aria-label="CT mark for ${e(s.name)}">`,m.map(v=>v??'-').join(' / '),(DB.marks.asg[c.code]||{})[s.reg]??'-'],i)}))}</div>`},
+ Documents(){const l=myC(),codes=l.map(c=>c.code);return `<div class="card"><h3>Upload a document</h3>${l.length?`<div class="form"><div><label for="dc">Course</label><select id="dc">${opts(l,'',c=>c.code,c=>cl(c)+' ('+c.sem+')')}</select></div><div><label for="fl">PDF book, notes, slides or other file</label><input id="fl" type="file" accept=".pdf,.docx,.pptx,.xlsx,.txt,.md,.zip,.png,.jpg,.csv"></div><div><label><input type="checkbox" id="ds" checked style="width:auto;margin-right:6px">Share with students now</label><button class="btn" data-act="upload" style="width:100%">Upload</button></div></div>`:'<p class="mute">No course assigned yet.</p>'}</div>
+  <div class="card"><h3>Your documents</h3>${tbl(['File','Course','Semester','Size','Visible to students',''],DB.docs.filter(d=>codes.includes(d.course)).map((d,i)=>tr([e(d.name),e(d.course),e(crs(d.course).sem),size(d.size),`<span class="badge ${d.shared?'ok':''}">${d.shared?'Shared':'Private'}</span>`,`<button class="btn s g" data-act="dshare" data-id="${d.id}">${d.shared?'Unshare':'Share'}</button> <button class="btn s" data-act="dl" data-id="${d.id}">Download</button>`],i)))}</div>`},
+ 'CT schedule'(){const l=myC(),codes=l.map(c=>c.code);return `<div class="card"><h3>Set a CT exam date</h3>${l.length?`<div class="form"><div><label for="sc">Course</label><select id="sc">${opts(l,'',c=>c.code,c=>cl(c)+' ('+c.sem+')')}</select></div><div><label for="sn">CT</label><select id="sn">${[1,2,3].map(n=>`<option>${n}</option>`).join('')}</select></div><div><label for="sd">Date</label><input id="sd" type="date"></div><div><label for="st">Time</label><input id="st" type="time" value="10:00"></div><button class="btn" data-act="addSched">Save as draft</button></div>`:'<p class="mute">No course assigned yet.</p>'}</div>
+  <div class="card"><h3>Your CT schedule</h3>${tbl(['Course','CT','Date','Time','Student dashboard',''],DB.sched.filter(x=>codes.includes(x.course)).map((x,i)=>tr([e(x.course),x.no,e(x.date),e(x.time),`<span class="badge ${x.pub?'ok':''}">${x.pub?'Published':'Draft'}</span>`,`<button class="btn s" data-act="pub" data-id="${x.id}">${x.pub?'Unpublish':'Publish'}</button> <button class="btn s d" data-act="rmSched" data-id="${x.id}">Remove</button>`],i)))}</div>`}},
+Admin:{
+ Overview(){const tot=DB.students.reduce((a,s)=>a+s.bal,0),k=(n,l)=>`<div class="card"><div class="big" data-count="${n}">0</div><div class="mute">${l}</div></div>`;
+  return `<div class="grid">${k(DB.students.length,'Students')}${k(DB.profs.length,'Professors')}${k(DB.courses.length,'Courses')}${k(DB.routine.length,'Weekly classes')}${k(DB.sched.filter(x=>x.pub).length,'Published CT exams')}</div><div class="card"><h3>Departments</h3>${DB.depts.map(d=>`<span class="chip on">${e(d)}</span>`).join('')}<h3 style="margin-top:12px">Semesters</h3>${DB.sems.map(d=>`<span class="chip">${e(d)}</span>`).join('')}</div>`},
+ Students(){const x=S.edS?stu(S.edS):null,v=k=>e(x?x[k]:'');return acctForm('Student',x,v)+`<div class="card">${tbl(['Reg. no.','Name','Department','Semester',''],DB.students.map((s,i)=>tr([e(s.reg),e(s.name),e(s.dept),e(s.sem),`<button class="btn s g" data-act="edS" data-id="${e(s.reg)}">Edit</button> <button class="btn s d" data-act="delS" data-id="${e(s.reg)}">Delete</button>`],i)))}</div>`},
+ Professors(){const x=S.edP?prof(S.edP):null,v=k=>e(x?x[k]:'');return acctForm('Professor',x,v)+`<div class="card">${tbl(['Faculty ID','Name','Department','Courses',''],DB.profs.map((p,i)=>tr([e(p.id),e(p.name),e(p.dept),DB.courses.filter(c=>c.prof==p.id).map(c=>e(c.code)).join(', ')||'-',`<button class="btn s g" data-act="edP" data-id="${e(p.id)}">Edit</button> <button class="btn s d" data-act="delP" data-id="${e(p.id)}">Delete</button>`],i)))}</div>`},
+ Departments(){const box=(t,a,arr,k)=>`<div class="card"><h3>${t}</h3>${arr.map(d=>`<span class="chip on">${e(d)} <button data-act="${k}" data-id="${e(d)}" aria-label="Remove ${e(d)}">✕</button></span>`).join('')}<div class="row"><input id="${a}" placeholder="New ${t.toLowerCase().slice(0,-1)} name" style="max-width:260px;margin:0"><button class="btn" data-act="${a=='nd'?'addDept':'addSem'}">Add</button></div></div>`;return box('Departments','nd',DB.depts,'rmDept')+box('Semesters','ns',DB.sems,'rmSem')},
+ Courses(){return `<div class="card"><h3>Create a course</h3><div class="form"><div><label for="cc">Code</label><input id="cc" placeholder="CSE-3105"></div><div><label for="ct">Title</label><input id="ct"></div><div><label for="cd">Department</label><select id="cd">${opts(DB.depts)}</select></div><div><label for="cs">Semester</label><select id="cs">${opts(DB.sems)}</select></div><div><label for="cp">Professor</label><select id="cp"><option value="">Unassigned</option>${opts(DB.profs,'',p=>p.id,p=>p.name)}</select></div><button class="btn" data-act="addCourse">Create</button></div></div>`+DB.courses.map(c=>`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${e(cl(c))} <span class="badge">${e(c.dept)} - ${e(c.sem)}</span></h3><button class="btn s d" data-act="delCourse" data-id="${e(c.code)}">Delete</button></div><label>Professor</label><select data-act="setprof" data-id="${e(c.code)}" style="max-width:300px"><option value="">Unassigned</option>${opts(DB.profs,c.prof,p=>p.id,p=>p.name)}</select><label>Students (tap to assign or remove)</label>${DB.students.map(s=>`<button class="chip ${c.students.includes(s.reg)?'on':''}" data-act="tgl" data-c="${e(c.code)}" data-id="${e(s.reg)}">${e(s.reg)} ${e(s.name)}</button>`).join('')||'<span class="mute">No students yet.</span>'}</div>`).join('')},
+ Routine(){const x=S.edR?DB.routine.find(r=>r.id==S.edR):null;return `<div class="card"><h3>${x?'Update class':'Add a class'}</h3><div class="form"><div><label for="rc">Course</label><select id="rc">${opts(DB.courses,x?.course,c=>c.code,cl)}</select></div><div><label for="rd">Day</label><select id="rd">${opts(DAYS,x?.day)}</select></div><div><label for="rt">Time</label><input id="rt" type="time" value="${e(x?x.time:'09:00')}"></div><div><label for="rr">Room</label><input id="rr" value="${e(x?x.room:'')}"></div><button class="btn" data-act="saveRt">${x?'Update':'Add'}</button></div></div><div class="card">${tbl(['Day','Time','Course','Professor','Room',''],DB.routine.slice().sort(sortRt).map((r,i)=>tr([`<b>${r.day}</b>`,e(r.time),e(cl(crs(r.course)||{code:r.course,title:''})),e(prof(crs(r.course)?.prof)?.name||'-'),e(r.room),`<button class="btn s g" data-act="edR" data-id="${r.id}">Edit</button> <button class="btn s d" data-act="delR" data-id="${r.id}">Delete</button>`],i)))}</div>`},
+ 'CT monitor'(){return `<div class="card">${tbl(['Course','Professor','CT','Date','Time','Status'],DB.sched.slice().sort((a,b)=>a.date.localeCompare(b.date)).map((x,i)=>tr([e(x.course),e(prof(crs(x.course)?.prof)?.name||'-'),x.no,e(x.date),e(x.time),`<span class="badge ${x.pub?'ok':''}">${x.pub?'Published to students':'Draft'}</span>`],i)))}</div>`},
+ Wallets(){const all=DB.students.flatMap(s=>s.tx.map(t=>({...t,n:s.name}))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,10);
+  return `<div class="card">${tbl(['Student','Balance','Card','Amount (৳)','Actions'],DB.students.map((s,i)=>tr([e(s.reg)+' '+e(s.name),'৳'+s.bal,`<span class="badge ${s.blocked?'bad':'ok'}">${s.blocked?'Blocked':'Active'}</span>`,`<input type="number" min="1" id="w${e(s.reg)}" value="500">`,`<button class="btn s" data-act="walAdd" data-id="${e(s.reg)}">Recharge</button> <button class="btn s g" data-act="walSub" data-id="${e(s.reg)}">Deduct</button> <button class="btn s g" data-act="walBlk" data-id="${e(s.reg)}">${s.blocked?'Unblock':'Block'}</button>`],i)))}</div><div class="card"><h3>Recent transactions</h3>${all.map((t,i)=>`<div class="li" style="animation-delay:${i*40}ms"><span>${e(t.n)} - ${e(t.l)}<br><small class="mute">${e(t.d)}</small></span><b style="color:${t.a>0?'var(--pri)':'var(--bad)'}">${t.a>0?'+':'−'}৳${Math.abs(t.a)}</b></div>`).join('')||'<p class="mute">No transactions yet.</p>'}</div>`}}};
+function acctForm(role,x,v){const st=role=='Student',idk=st?'reg':'id';return `<div class="card"><h3>${x?'Edit':'Create'} ${role.toLowerCase()} account</h3><div class="form"><div><label for="a1">${st?'Registration number':'Faculty ID'}</label><input id="a1" value="${v(idk)}" ${x?'readonly':''}></div><div><label for="a2">Full name</label><input id="a2" value="${v('name')}"></div><div><label for="a3">Password</label><input id="a3" value="${v('pw')}"></div><div><label for="a4">Department</label><select id="a4">${opts(DB.depts,x?.dept)}</select></div>${st?`<div><label for="a5">Semester</label><select id="a5">${opts(DB.sems,x?.sem)}</select></div>`:''}<button class="btn" data-act="save${st?'S':'P'}">${x?'Update':'Create'}</button></div></div>`}
+
+const g=i=>$('#'+i).value.trim(),done=m=>{save();render();if(m)toast(m)};
+const bad=m=>{toast(m);const v=$('#view');v.classList.remove('shake');void v.offsetWidth;v.classList.add('shake')};
+const ACT={
+ pickc:b=>{S.pc=b.value;render()},ctn:b=>{S.ctn=+b.value;render()},
+ saveMarks(){const c=crs(S.pc);let n=0,err=0;document.querySelectorAll('input[data-reg]').forEach(i=>{if(i.value==='')return;const v=+i.value;if(v<0||v>20||isNaN(v)){err++;return}((DB.marks.ct[c.code]??={})[i.dataset.reg]??={})[S.ctn]=v;n++});err?bad('CT marks must be between 0 and 20.'):done(`CT ${S.ctn} marks saved for ${n} students`)},
+ async upload(){const f=$('#fl').files[0];if(!f)return bad('Choose a file first.');if(f.size>1.5*1048576)return bad('Files must be under 1.5 MB in this demo.');
+  const url=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});DB.docs.unshift({id:++DB.uid,course:g('dc')||$('#dc').value,name:f.name,size:f.size,b64:url.split(',')[1],shared:$('#ds').checked,by:U.id,date:nowStr()});done('Uploaded '+f.name)},
+ dl(b){const d=DB.docs.find(x=>x.id==b.dataset.id);if(!DL)return toast('Downloads are not available in this view.');const bin=atob(d.b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);DL.save({filename:d.name,data:a}).catch(()=>toast('Download was not saved.'))},
+ dshare(b){const d=DB.docs.find(x=>x.id==b.dataset.id);d.shared=!d.shared;done(d.shared?'Shared with students of '+d.course:'Document is now private')},
+ addSched(){if(!g('sd'))return bad('Pick a date for the CT exam.');DB.sched.push({id:++DB.uid,course:$('#sc').value,no:+$('#sn').value,date:g('sd'),time:g('st'),pub:false});done('Saved as draft. Publish it to show it to students.')},
+ pub(b){const x=DB.sched.find(s=>s.id==b.dataset.id);x.pub=!x.pub;done(x.pub?'Published on student dashboards':'Hidden from students')},
+ rmSched(b){DB.sched=DB.sched.filter(s=>s.id!=b.dataset.id);done('CT schedule removed')},
+ saveS(){const r=g('a1').toUpperCase(),n=g('a2'),p=g('a3');if(!r||!n||!p)return bad('Fill in registration number, name and password.');const o={reg:r,name:n,pw:p,dept:$('#a4').value,sem:$('#a5').value};
+  if(S.edS){Object.assign(stu(r),o);S.edS=null}else{if(stu(r))return bad('This registration number already exists.');DB.students.push({...o,bal:0,blocked:false,tx:[]})}done('Student account saved')},
+ edS(b){S.edS=b.dataset.id;render()},
+ delS(b){DB.students=DB.students.filter(s=>s.reg!=b.dataset.id);DB.courses.forEach(c=>c.students=c.students.filter(r=>r!=b.dataset.id));done('Student removed')},
+ savePr(){},
+ saveP(){const i=g('a1'),n=g('a2'),p=g('a3');if(!i||!n||!p)return bad('Fill in faculty ID, name and password.');const o={id:i,name:n,pw:p,dept:$('#a4').value};
+  if(S.edP){Object.assign(prof(i),o);S.edP=null}else{if(prof(i))return bad('This faculty ID already exists.');DB.profs.push(o)}done('Professor account saved')},
+ edP(b){S.edP=b.dataset.id;render()},
+ delP(b){DB.profs=DB.profs.filter(p=>p.id!=b.dataset.id);DB.courses.forEach(c=>{if(c.prof==b.dataset.id)c.prof=''});done('Professor removed')},
+ addDept(){const v=g('nd');if(v&&!DB.depts.includes(v))DB.depts.push(v);done(v&&'Department added')},addSem(){const v=g('ns');if(v&&!DB.sems.includes(v))DB.sems.push(v);done(v&&'Semester added')},
+ rmDept(b){DB.depts=DB.depts.filter(d=>d!=b.dataset.id);done()},rmSem(b){DB.sems=DB.sems.filter(d=>d!=b.dataset.id);done()},
+ addCourse(){const c=g('cc').toUpperCase(),t=g('ct');if(!c||!t)return bad('Enter a course code and title.');if(crs(c))return bad('This course code already exists.');DB.courses.push({code:c,title:t,dept:$('#cd').value,sem:$('#cs').value,prof:$('#cp').value,students:[]});done('Course created')},
+ delCourse(b){DB.courses=DB.courses.filter(c=>c.code!=b.dataset.id);DB.routine=DB.routine.filter(r=>r.course!=b.dataset.id);DB.sched=DB.sched.filter(r=>r.course!=b.dataset.id);DB.docs=DB.docs.filter(r=>r.course!=b.dataset.id);done('Course deleted')},
+ setprof(b){crs(b.dataset.id).prof=b.value;done('Professor assigned')},
+ tgl(b){const c=crs(b.dataset.c),r=b.dataset.id;c.students=c.students.includes(r)?c.students.filter(x=>x!=r):[...c.students,r];done()},
+ saveRt(){const o={course:$('#rc').value,day:$('#rd').value,time:g('rt'),room:g('rr')};if(!o.course||!o.time||!o.room)return bad('Fill in course, time and room.');
+  if(S.edR){Object.assign(DB.routine.find(r=>r.id==S.edR),o);S.edR=null}else DB.routine.push({id:++DB.uid,...o});S.fired.clear();done('Routine saved')},
+ edR(b){S.edR=+b.dataset.id;render()},delR(b){DB.routine=DB.routine.filter(r=>r.id!=b.dataset.id);done('Class removed')},
+ walAdd(b){const s=stu(b.dataset.id),a=+$('#w'+s.reg).value;if(!(a>0))return bad('Enter an amount above zero.');pushTx(s,'Admin recharge',a);done('Recharged ৳'+a+' for '+s.name)},
+ walSub(b){const s=stu(b.dataset.id),a=+$('#w'+s.reg).value;if(!(a>0))return bad('Enter an amount above zero.');if(a>s.bal)return bad('Amount is more than the wallet balance.');pushTx(s,'Admin deduction',-a);done('Deducted ৳'+a+' from '+s.name)},
+ walBlk(b){const s=stu(b.dataset.id);s.blocked=!s.blocked;done(s.blocked?'Card blocked':'Card unblocked')}};
+
+function render(){const v=$('#view');v.style.animation='none';v.classList.remove('shake');void v.offsetWidth;v.style.animation='';$('#title').textContent=S.tab;v.innerHTML=V[U.role][S.tab]();
+ document.querySelectorAll('[data-count]').forEach(x=>count(x,+x.dataset.count));
+ document.querySelectorAll('.bar i').forEach(i=>requestAnimationFrame(()=>setTimeout(()=>i.style.width=i.dataset.w,80)));
+ requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.ring').forEach(r=>r.style.strokeDashoffset=r.dataset.t),60));
+ const i=$('#idi');if(i){i.parentElement.onmousemove=ev=>{const r=i.getBoundingClientRect();i.style.transform=`rotateY(${((ev.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((ev.clientY-r.top)/r.height-.5)*14}deg)`};i.parentElement.onmouseleave=()=>i.style.transform=''}}
+$('#view').onclick=ev=>{const b=ev.target.closest('[data-act]');if(b&&!b.matches('select'))ACT[b.dataset.act]?.(b)};
+$('#view').onchange=ev=>{const b=ev.target.closest('select[data-act]');if(b)ACT[b.dataset.act]?.(b)};
+
+// ---- fixes: professor marks, professor wallet, admin wallets ----
+const schedOf=code=>{const m={};DB.sched.filter(x=>x.course==code).sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>{if(!m[x.no])m[x.no]=x});return Object.values(m).sort((a,b)=>a.no-b.no)};
+V.Professor.Marks=function(){const l=myC();if(!l.length)return '<p class="mute">No course assigned yet.</p>';const c=crs(pickC(l)),sc=schedOf(c.code),has=sc.length>0;if(has&&!sc.find(x=>x.no==S.ctn))S.ctn=sc[0].no;
+ return `<div class="card"><div class="row">${csel(l,S.pc,'pickc')}${has?`<select data-act="ctn" aria-label="CT number" style="width:110px">${sc.map(x=>`<option value="${x.no}" ${x.no==S.ctn?'selected':''}>CT ${x.no}</option>`).join('')}</select>`:''}<button class="btn" data-act="saveMarks">Save marks</button></div>${has?`<div class="row">${sc.map(x=>`<span class="chip ${x.no==S.ctn?'on':''}">CT ${x.no}: ${e(x.date)} at ${e(x.time)}</span>`).join('')}</div><p class="mute">CT marks are out of 20 and assignment marks are out of 10. Saving a changed mark updates it.</p>`:'<p class="mute">No CT is scheduled for this course, so CT marks are hidden. Set a CT date in CT schedule first. You can still enter assignment marks below.</p>'}${tbl(['Reg. no.','Name',...(has?['CT '+S.ctn+' (0-20)','Scheduled CTs']:[]),'Assignment (0-10)'],c.students.map(stu).filter(Boolean).map((s,i)=>{const m=ctRow(c.code,s.reg),a=(DB.marks.asg[c.code]||{})[s.reg];return tr([e(s.reg),e(s.name),...(has?[`<input type="number" min="0" max="20" data-reg="${e(s.reg)}" value="${m[S.ctn-1]??''}" aria-label="CT mark for ${e(s.name)}">`,sc.map(x=>'CT '+x.no+': '+(m[x.no-1]??'-')).join(' / ')]:[]),`<input type="number" min="0" max="10" data-asg="${e(s.reg)}" value="${a??''}" aria-label="Assignment mark for ${e(s.name)}">`],i)}))}</div>`};
+ACT.saveMarks=function(){const c=crs(S.pc);let n=0,err=0;document.querySelectorAll('input[data-reg]').forEach(i=>{if(i.value==='')return;const v=+i.value;if(isNaN(v)||v<0||v>20){err++;return}((DB.marks.ct[c.code]??={})[i.dataset.reg]??={})[S.ctn]=v;n++});document.querySelectorAll('input[data-asg]').forEach(i=>{if(i.value==='')return;const v=+i.value;if(isNaN(v)||v<0||v>10){err++;return}(DB.marks.asg[c.code]??={})[i.dataset.asg]=v;n++});err?bad('CT marks must be 0-20 and assignment marks 0-10.'):done('Marks saved ('+n+' entries)')};
+V.Professor.Wallet=()=>{const p=prof(U.id);return idCard({...p,reg:p.id})+`<div class="card"><h3>Transaction history</h3>${txList(p)}</div>`};
+const acct=k=>stu(k)||prof(k),walKey=a=>a.reg||a.id,walAmt=s=>+document.getElementById('w'+walKey(s)).value;
+V.Admin.Wallets=function(){const isS=S.wv!='Professors',list=isS?DB.students:DB.profs,o=S.wo&&acct(S.wo);const all=[...DB.students,...DB.profs].flatMap(s=>s.tx.map(t=>({...t,n:s.name}))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,10);
+ return `<div class="row"><button class="chip ${isS?'on':''}" data-act="wview" data-id="Students">Students</button><button class="chip ${!isS?'on':''}" data-act="wview" data-id="Professors">Professors</button></div><div class="card">${tbl(['Account','Balance','Card','Amount (৳)','Actions'],list.map((s,i)=>{const k=e(walKey(s));return tr([k+' '+e(s.name),'৳'+s.bal,`<span class="badge ${s.blocked?'bad':'ok'}">${s.blocked?'Blocked':'Active'}</span>`,`<input type="number" min="1" id="w${k}" value="500" aria-label="Amount">`,`<button class="btn s" data-act="walAdd" data-id="${k}">Recharge</button> <button class="btn s g" data-act="walSub" data-id="${k}">Deduct</button> <button class="btn s g" data-act="walBlk" data-id="${k}">${s.blocked?'Unblock':'Block'}</button> <button class="btn s g" data-act="whist" data-id="${k}">${S.wo==walKey(s)?'Hide':'View'} wallet</button>`],i)}))}</div>${o?`<div class="card">${idCard({...o,reg:walKey(o)})}<h3>Transaction history: ${e(o.name)}</h3>${txList(o)}</div>`:''}<div class="card"><h3>Recent transactions</h3>${all.map((t,i)=>`<div class="li" style="animation-delay:${i*40}ms"><span>${e(t.n)} - ${e(t.l)}<br><small class="mute">${e(t.d)}</small></span><b style="color:${t.a>0?'var(--pri)':'var(--bad)'}">${t.a>0?'+':'−'}৳${Math.abs(t.a)}</b></div>`).join('')||'<p class="mute">No transactions yet.</p>'}</div>`};
+ACT.wview=b=>{S.wv=b.dataset.id;S.wo=null;render()};ACT.whist=b=>{S.wo=S.wo==b.dataset.id?null:b.dataset.id;render()};
+ACT.walAdd=b=>{const s=acct(b.dataset.id),a=walAmt(s);if(!(a>0))return bad('Enter an amount above zero.');pushTx(s,'Admin recharge',a);done('Recharged ৳'+a+' for '+s.name)};
+ACT.walSub=b=>{const s=acct(b.dataset.id),a=walAmt(s);if(!(a>0))return bad('Enter an amount above zero.');if(a>s.bal)return bad('Amount is more than the wallet balance.');pushTx(s,'Admin deduction',-a);done('Deducted ৳'+a+' from '+s.name)};
+ACT.walBlk=b=>{const s=acct(b.dataset.id);s.blocked=!s.blocked;done(s.blocked?'Card blocked':'Card unblocked')};
+// ---- weekly class scheduling by admin ----
+V.Admin.Routine=function(){const x=S.edR?DB.routine.find(r=>r.id==S.edR):null,days=S.days||(S.days=['Sun']),rooms=[...new Set([...DB.rooms,...DB.routine.map(r=>r.room)])];
+ return `<div class="card"><h3>${x?'Update class':'Add weekly classes'}</h3><div class="form"><div><label for="rc">Course</label><select id="rc">${opts(DB.courses,x?.course,c=>c.code,cl)}</select></div><div><label for="rt">Start time</label><input id="rt" type="time" value="${e(x?x.time:'09:00')}"></div><div><label for="rr">Room</label><select id="rr">${opts(rooms,x?.room)}</select></div></div><label style="margin-top:12px">Days of the week (select one or more)</label><div>${DAYS.map(d=>`<button class="chip ${days.includes(d)?'on':''}" data-act="dayTgl" data-id="${d}" aria-pressed="${days.includes(d)}">${d}</button>`).join('')}</div><div class="row"><button class="btn" data-act="saveRt">${x?'Update':'Add'} class</button></div><div class="row"><input id="nr" placeholder="New room name" style="max-width:220px;margin:0"><button class="btn g s" data-act="addRoom">Add room</button></div><p class="mute" style="margin:0">Students and the course professor get a reminder 20 minutes before each class, with the room and subject.</p></div><div class="card">${tbl(['Day','Time','Course','Professor','Room',''],DB.routine.slice().sort(sortRt).map((r,i)=>tr([`<b>${r.day}</b>`,e(r.time),e(cl(crs(r.course)||{code:r.course,title:''})),e(prof(crs(r.course)?.prof)?.name||'-'),e(r.room),`<button class="btn s g" data-act="edR" data-id="${r.id}">Edit</button> <button class="btn s d" data-act="delR" data-id="${r.id}">Delete</button>`],i)))}</div>`};
+ACT.dayTgl=b=>{const d=b.dataset.id,a=S.days||(S.days=[]),i=a.indexOf(d);i<0?a.push(d):a.splice(i,1);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',i<0)};
+ACT.edR=b=>{const r=DB.routine.find(x=>x.id==b.dataset.id);S.edR=r.id;S.days=[r.day];render()};
+ACT.addRoom=()=>{const v=g('nr');if(!v)return bad('Enter a room name.');if(!DB.rooms.includes(v))DB.rooms.push(v);done('Room added')};
+ACT.saveRt=function(){const days=S.days||[],base={course:$('#rc').value,time:g('rt'),room:$('#rr').value};if(!base.course||!base.time||!base.room)return bad('Choose a course, time and room.');if(!days.length)return bad('Select at least one day.');
+ const clash=days.find(d=>DB.routine.some(r=>r.id!=S.edR&&r.room==base.room&&r.day==d&&r.time==base.time&&r.course!=base.course));if(clash)return bad(base.room+' is already booked on '+clash+' at '+base.time+'.');
+ let rest=days;if(S.edR){Object.assign(DB.routine.find(r=>r.id==S.edR),{...base,day:days[0]});S.edR=null;rest=days.slice(1)}
+ rest.forEach(d=>{if(!DB.routine.some(r=>r.course==base.course&&r.day==d&&r.time==base.time))DB.routine.push({id:++DB.uid,...base,day:d})});S.fired.clear();done('Classes saved for '+days.join(', '))};
+const oldProfCourses=V.Professor.Courses;V.Professor.Courses=()=>oldProfCourses()+`<div class="card"><h3>Class reminders</h3>${S.notes.map(t=>`<div class="li">${e(t)}</div>`).join('')||'<p class="mute">A reminder appears here 20 minutes before each of your classes.</p>'}</div>`;
+// ---- student submissions ----
+V.Student.Submissions=function(){const cs=myC().filter(c=>c.prof&&prof(c.prof)),pids=[...new Set(cs.map(c=>c.prof))];if(!pids.includes(S.sp))S.sp=pids[0];const mine=DB.subs.filter(x=>x.reg==U.id).sort((a,b)=>b.date.localeCompare(a.date));
+ return `<div class="card"><h3>Submit a file to a professor</h3>${pids.length?`<div class="form"><div><label for="sbp">Professor</label><select id="sbp" data-act="spick">${opts(pids,S.sp,x=>x,x=>prof(x).name)}</select></div><div><label for="sbc">Course</label><select id="sbc">${opts(cs.filter(c=>c.prof==S.sp),'',c=>c.code,cl)}</select></div><div><label for="sbt">Type</label><select id="sbt"><option>Assignment</option><option>Other document</option></select></div><div><label for="sbf">File</label><input id="sbf" type="file" accept=".pdf,.docx,.pptx,.xlsx,.txt,.md,.zip,.png,.jpg,.csv"></div><button class="btn" data-act="supload">Submit</button></div>`:'<p class="mute">You have no course with an assigned professor yet.</p>'}</div><div class="card"><h3>Your submissions</h3>${tbl(['File','Type','Course','Professor','Submitted',''],mine.map((x,i)=>tr([e(x.name),e(x.type),e(x.course),e(prof(x.prof)?.name||''),e(x.date),`<button class="btn s" data-act="dls" data-id="${x.id}">Download</button>`],i)))}</div>`};
+V.Professor.Submissions=function(){const l=myC();if(!l.length)return '<p class="mute">No course assigned yet.</p>';const c=crs(pickC(l)),subs=DB.subs.filter(x=>x.course==c.code),sts=c.students.map(stu).filter(Boolean),n=sts.filter(s=>subs.some(x=>x.reg==s.reg)).length;
+ return `<div class="card">${csel(l,S.pc,'pickc')}<p class="mute"><b data-count="${n}">0</b> of ${sts.length} students have submitted something.</p>${tbl(['Reg. no.','Name','Status','Files'],sts.map((s,i)=>{const f=subs.filter(x=>x.reg==s.reg).sort((a,b)=>b.date.localeCompare(a.date));return tr([e(s.reg),e(s.name),`<span class="badge ${f.length?'ok':''}">${f.length?'Submitted':'Not submitted'}</span>`,f.map(x=>`<div class="row" style="margin:2px 0"><span>${e(x.name)} <small class="mute">${e(x.type)}, ${e(x.date)}</small></span><button class="btn s" data-act="dls" data-id="${x.id}">Download</button></div>`).join('')||'-'],i)}))}</div>`};
+ACT.spick=b=>{S.sp=b.value;render()};
+ACT.supload=async function(){const f=$('#sbf').files[0],code=$('#sbc')?.value;if(!code)return bad('Choose a course.');if(!f)return bad('Choose a file first.');if(f.size>1.5*1048576)return bad('Files must be under 1.5 MB in this demo.');const c=crs(code),type=$('#sbt').value;
+ const url=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+ DB.subs.push({id:++DB.uid,course:code,prof:c.prof,reg:U.id,type,name:f.name,size:f.size,b64:url.split(',')[1],date:nowStr()});done('Submitted '+f.name+' to '+prof(c.prof).name)};
+ACT.dls=b=>{const d=DB.subs.find(x=>x.id==b.dataset.id);if(!DL)return toast('Downloads are not available in this view.');const bin=atob(d.b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);DL.save({filename:d.name,data:a}).catch(()=>toast('Download was not saved.'))};
+// ---- professor dashboard + CT room ----
+const isoToday=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+V.Professor.Dashboard=function(){const cs=myC(),codes=cs.map(c=>c.code),d=new Date(),nm=d.getHours()*60+d.getMinutes(),dow=d.getDay();let nx=null;
+ for(let o=0;o<7&&!nx;o++){const day=DAYS[(dow+o)%7],r=DB.routine.filter(x=>codes.includes(x.course)&&x.day==day&&(o>0||mins(x.time)>=nm)).sort(sortRt)[0];if(r)nx={r,o,day}}
+ const td=isoToday(),ctT=DB.sched.filter(x=>codes.includes(x.course)&&x.date==td).sort((a,b)=>a.time.localeCompare(b.time)),up=DB.sched.filter(x=>codes.includes(x.course)&&x.date>td).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3),subs=DB.subs.filter(x=>codes.includes(x.course)).sort((a,b)=>b.date.localeCompare(a.date)),todayN=DB.routine.filter(x=>codes.includes(x.course)&&x.day==today()).length;
+ const k=(n,l)=>`<div class="card"><div class="big" data-count="${n}">0</div><div class="mute">${l}</div></div>`;
+ return `<div class="grid">${k(cs.length,'Assigned courses')}${k(todayN,'Classes today')}${k(subs.length,'Student submissions')}</div><div class="grid"><div class="card"><h3>Next class</h3>${nx?`<div class="big">${e(nx.r.time)}</div><div>${e(cl(crs(nx.r.course)))}</div><div class="mute">${e(nx.r.room)} - ${nx.o==0?'today, in '+(mins(nx.r.time)-nm)+' min':nx.o==1?'tomorrow':e(nx.day)}</div>`:'<p class="mute">No upcoming class.</p>'}</div><div class="card"><h3>CT today</h3>${ctT.map(x=>`<div class="li"><span>CT ${x.no}: ${e(cl(crs(x.course)))}</span><b>${e(x.time)}, ${e(x.room||'room not set')}</b></div>`).join('')||'<p class="mute">No CT today.</p>'}${up.length?'<p class="mute" style="margin:10px 0 4px">Coming up</p>'+up.map(x=>`<div class="li"><span>CT ${x.no}: ${e(x.course)}</span><b>${e(x.date)} at ${e(x.time)}${x.room?', '+e(x.room):''}</b></div>`).join(''):''}</div></div>
+ <div class="card"><h3>Latest student submissions</h3>${subs.slice(0,6).map(x=>`<div class="li"><span><b>${e(stu(x.reg)?.name||x.reg)}</b> (${e(x.reg)}) submitted ${e(x.type.toLowerCase())} for ${e(x.course)}<br><small class="mute">${e(x.name)}, ${e(x.date)}</small></span><button class="btn s" data-act="dls" data-id="${x.id}">Download</button></div>`).join('')||'<p class="mute">No student has submitted anything yet.</p>'}</div><div class="card"><h3>Class reminders</h3>${S.notes.map(t=>`<div class="li">${e(t)}</div>`).join('')||'<p class="mute">A reminder appears here 20 minutes before each of your classes.</p>'}</div>`};
+V.Professor['CT schedule']=function(){const l=myC(),codes=l.map(c=>c.code),rooms=[...new Set([...DB.rooms,...DB.routine.map(r=>r.room)])];
+ return `<div class="card"><h3>Set a CT exam date</h3>${l.length?`<div class="form"><div><label for="sc">Course</label><select id="sc">${opts(l,'',c=>c.code,c=>cl(c)+' ('+c.sem+')')}</select></div><div><label for="sn">CT</label><select id="sn">${[1,2,3].map(n=>`<option>${n}</option>`).join('')}</select></div><div><label for="sd">Date</label><input id="sd" type="date"></div><div><label for="st">Time</label><input id="st" type="time" value="10:00"></div><div><label for="sr">Room</label><select id="sr">${opts(rooms)}</select></div><button class="btn" data-act="addSched">Save and show to students</button></div>`:'<p class="mute">No course assigned yet.</p>'}</div><div class="card"><h3>Your CT schedule</h3>${tbl(['Course','CT','Date','Time','Room','Student dashboard',''],DB.sched.filter(x=>codes.includes(x.course)).sort((a,b)=>a.date.localeCompare(b.date)).map((x,i)=>tr([e(x.course),x.no,e(x.date),e(x.time),e(x.room||'-'),`<span class="badge ${x.pub?'ok':''}">${x.pub?'Visible':'Hidden'}</span>`,`<button class="btn s" data-act="pub" data-id="${x.id}">${x.pub?'Hide':'Show'}</button> <button class="btn s d" data-act="rmSched" data-id="${x.id}">Remove</button>`],i)))}</div>`};
+ACT.addSched=function(){if(!g('sd'))return bad('Pick a date for the CT exam.');DB.sched.push({id:++DB.uid,course:$('#sc').value,no:+$('#sn').value,date:g('sd'),time:g('st'),room:$('#sr').value,pub:true});done('CT saved. Students can now see it on their dashboard.')};
+// reminders: 20 minutes before each class, students only
+function remind(){if(!U||U.role=='Admin')return;ctRemind();newCt();const d=new Date(),nm=d.getHours()*60+d.getMinutes(),codes=myC().map(c=>c.code);
+ DB.routine.filter(r=>codes.includes(r.course)&&r.day==today()).forEach(r=>{const diff=mins(r.time)-nm,k=r.id+r.time+d.toDateString();if(diff>0&&diff<=20&&!S.fired.has(k)){S.fired.add(k);const t=`Reminder: you have a class in ${r.room} for ${cl(crs(r.course))}. It starts in ${diff} minutes.`;S.notes.unshift(t);toast('🔔 '+t);notify('Class in '+diff+' minutes',t,'class-'+k);if(S.tab=='Dashboard'||S.tab=='Courses')render()}})}
+// ---- PWA: system notifications, install, offline ----
+const NK='iiuc_notified';let sent=[];try{sent=JSON.parse(localStorage.getItem(NK)||'[]')}catch(_){}
+async function notify(title,body,tag){
+ if(PUSH_OK||!('Notification' in window)||Notification.permission!=='granted'||sent.includes(tag))return;
+ sent.push(tag);try{localStorage.setItem(NK,JSON.stringify(sent.slice(-300)))}catch(_){}
+ const o={body,tag,icon:'icon-192.png',badge:'icon-192.png',vibrate:[200,100,200],data:{url:'./index.html'}};
+ try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg){await reg.showNotification(title,o);return}}catch(_){}
+ try{new Notification(title,o)}catch(_){}}
+function bellLabel(){$('#bell').textContent=('Notification' in window&&Notification.permission==='granted')?'Notifications on':'Turn on notifications'}
+async function askNotif(test){
+ if(!('Notification' in window)){if(test)toast('This browser cannot show notifications. On iPhone, add the app to the Home Screen first.');return}
+ if(Notification.permission==='default'){try{await Notification.requestPermission()}catch(_){}}
+ bellLabel();
+ if(Notification.permission==='granted'){await subscribePush();if(test){if(PUSH_OK){try{await api('/api/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:U.id})});toast('Test sent from the server. Close the app and it will still arrive.')}catch(_){toast('Could not reach the server.')}}else notify('IIUC Smart Campus','Notifications are on. You will get class and CT reminders.','test'+Date.now())}}
+ else if(test)toast('Notifications are blocked. Allow them in your browser or phone settings for this app.')}
+$('#bell').onclick=()=>askNotif(true);
+// CT reminders: one the day before, one within 60 minutes of the start
+const CTF=new Set();
+function ctRemind(){const d=new Date(),codes=myC().map(c=>c.code),tm=new Date(d.getTime()+864e5),iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
+ DB.sched.filter(x=>codes.includes(x.course)&&(U.role!='Student'||x.pub)).forEach(x=>{const c=crs(x.course);if(!c)return;const k='ct'+x.id,diff=Math.round((new Date(x.date+'T'+x.time+':00')-d)/60000),where=x.room||'room to be announced';
+  if(x.date==iso(tm)&&!CTF.has(k+'d')){CTF.add(k+'d');const t='CT '+x.no+' is tomorrow: '+cl(c)+' at '+x.time+', '+where+'.';S.notes.unshift(t);toast('📝 '+t);notify('CT tomorrow',t,k+'d')}
+  if(diff>0&&diff<=60&&!CTF.has(k+'h')){CTF.add(k+'h');const t='CT '+x.no+' starts in '+diff+' minutes: '+cl(c)+', '+where+'.';S.notes.unshift(t);toast('📝 '+t);notify('CT in '+diff+' minutes',t,k+'h')}})}
+// "New CT scheduled": students are told as soon as a professor makes a CT visible
+function newCt(){if(U.role!='Student')return;const k='iiuc_ctseen_'+U.id;let seen=[];try{seen=JSON.parse(localStorage.getItem(k)||'[]')}catch(_){}
+ const d=new Date(),td=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),codes=myC().map(c=>c.code);let added=false;
+ DB.sched.filter(x=>x.pub&&codes.includes(x.course)&&x.date>=td&&!seen.includes(x.id)).forEach(x=>{const c=crs(x.course);if(!c)return;seen.push(x.id);added=true;
+  const t='New CT scheduled: CT '+x.no+' of '+cl(c)+' on '+x.date+' at '+x.time+', '+(x.room||'room to be announced')+'.';S.notes.unshift(t);toast('📝 '+t);notify('New CT scheduled',t,'new'+x.id+'-'+U.id)});
+ if(added){try{localStorage.setItem(k,JSON.stringify(seen))}catch(_){}if(S.tab=='Dashboard')render()}}
+// another tab of this browser saved data (for example a professor): load it and check again straight away
+addEventListener('storage',ev=>{if(ev.key===KEY&&ev.newValue&&U){try{DB=JSON.parse(ev.newValue)}catch(_){return}remind();if(S.tab=='Dashboard'||S.tab=='Courses')render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&U)pull().then(c=>{if(c&&passive())render();remind()})});
+// install button (Android and desktop Chrome) and offline support
+let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(!ip)return;ip.prompt();try{await ip.userChoice}catch(_){}ip=null;$('#inst').hidden=true};
+addEventListener('appinstalled',()=>{$('#inst').hidden=true;toast('App installed. Open it from your home screen.')});
+
+// ---- optional server: one shared copy of the data + push notifications when the app is closed ----
+const API=((document.querySelector('meta[name=api-base]')||{}).content||'').replace(/\/$/,'');
+let SERVER=false,REV=0,PUSH_OK=false,saveT=null;
+const JH={'Content-Type':'application/json'};
+function fixDb(d){d.profs.forEach(p=>{p.bal??=0;p.blocked??=false;p.tx??=[]});d.rooms??=['Room 101','Room 204','Room 301','Lab 1','Lab 2','Auditorium'];d.subs??=[];return d}
+async function api(path,opt){const r=await fetch(API+path,{cache:'no-store',...opt});if(!r.ok)throw new Error(r.status);return r.json()}
+async function pull(){if(!SERVER)return false;try{const r=await api('/api/db?rev='+REV);if(r.unchanged||!r.db)return false;REV=r.rev;DB=fixDb(r.db);try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(_){}return true}catch(_){return false}}
+function serverSave(){if(!SERVER)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{const r=await api('/api/db',{method:'PUT',headers:JH,body:JSON.stringify({db:DB})});REV=r.rev}catch(_){toast('Could not reach the server. Your change is saved on this device only.')}},350)}
+const ready=(async()=>{if(location.protocol.indexOf('http')!=0&&!API)return;try{const r=await api('/api/db');SERVER=true;REV=r.rev;if(r.db)DB=fixDb(r.db);else{const x=await api('/api/db',{method:'PUT',headers:JH,body:JSON.stringify({db:DB})});REV=x.rev}}catch(_){SERVER=false}})();
+function passive(){const t=S.tab;return ['Dashboard','Courses','Overview','CT monitor'].includes(t)||(U.role!='Admin'&&t=='Routine')||(U.role=='Student'&&['Marks','Documents'].includes(t))}
+function u8(b){const s=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0))}
+async function subscribePush(){
+ if(!SERVER||!U||!('serviceWorker' in navigator)||!('PushManager' in window))return;
+ try{const reg=await navigator.serviceWorker.ready,{publicKey}=await api('/api/vapid');let sub=await reg.pushManager.getSubscription();
+  if(!sub){try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(publicKey)})}catch(_){const o=await reg.pushManager.getSubscription();if(o)await o.unsubscribe();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(publicKey)})}}
+  await api('/api/subscribe',{method:'POST',headers:JH,body:JSON.stringify({user:U.id,sub:sub.toJSON()})});PUSH_OK=true}catch(_){PUSH_OK=false}}
+setInterval(async()=>{if(U&&await pull()&&passive())render()},15000);
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js?api='+encodeURIComponent(API)).catch(()=>{});
+setInterval(remind,15000);
+
+// login
+const HINT={Student:['Registration number','C221001 / 1234'],Professor:['Faculty ID','F-1001 / prof123'],Admin:['Admin ID','admin / admin123']};
+let role='Student';
+function setRole(r){role=r;$('#roles').innerHTML=Object.keys(HINT).map(x=>`<button data-r="${x}" class="${x==r?'on':''}">${x}</button>`).join('');$('#ul').textContent=HINT[r][0];$('#hint').textContent='Demo sign-in: '+HINT[r][1]}
+setRole('Student');$('#roles').onclick=ev=>{const b=ev.target.closest('button');if(b)setRole(b.dataset.r)};
+$('#go').onclick=async()=>{await ready;await pull();const id=$('#uid').value.trim(),pw=$('#pw').value;let u=null;
+ if(role=='Student'){const s=DB.students.find(x=>x.reg==id.toUpperCase()&&x.pw==pw);if(s)u={id:s.reg,name:s.name}}
+ else if(role=='Professor'){const p=DB.profs.find(x=>x.id.toUpperCase()==id.toUpperCase()&&x.pw==pw);if(p)u={id:p.id,name:p.name}}
+ else if(id==DB.admin.id&&pw==DB.admin.pw)u={id:'admin',name:DB.admin.name};
+ if(!u){$('#lbox').classList.remove('shake');void $('#lbox').offsetWidth;$('#lbox').classList.add('shake');toast('ID or password is incorrect.');return}
+ U={...u,role};S.role=role;S.tab=TABS[role][0];askNotif(false);$('#login').classList.add('out');setTimeout(()=>{$('#login').remove();$('#app').hidden=false;boot()},700)};
+function boot(){$('#nav').innerHTML=`<div class="brand"><span class="logo">🎓</span>IIUC Campus</div><div class="who">${e(U.name)}<br>${U.role}</div>`+TABS[U.role].map(t=>`<button data-t="${e(t)}" class="${t==S.tab?'on':''}">${t}</button>`).join('');
+ $('#nav').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S.tab=b.dataset.t;S.edS=S.edP=S.edR=null;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));render()};
+ bellLabel();render();remind();setTimeout(()=>toast('Welcome, '+U.name),600);if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone)setTimeout(()=>toast('To install on iPhone: tap Share, then Add to Home Screen.'),2200)}
+let darkOn=matchMedia('(prefers-color-scheme: dark)').matches;$('#theme').onclick=()=>{darkOn=!darkOn;document.documentElement.dataset.theme=darkOn?'dark':'light';document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.removeAttribute('media');m.content=darkOn?'#0C1713':'#EDF2EF'})};
+$('#out').onclick=async()=>{try{if(SERVER&&PUSH_OK){const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(s)await api('/api/unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})})}}catch(_){}location.reload()};
+</script></body></html>
